@@ -1,0 +1,12 @@
+LICENSE
+MANIFEST.in
+README.md
+pyproject.toml
+setup.py
+src/jolygmx.egg-info/PKG-INFO
+src/jolygmx.egg-info/SOURCES.txt
+src/jolygmx.egg-info/dependency_links.txt
+src/jolygmx.egg-info/requires.txt
+src/jolygmx.egg-info/top_level.txt
+src/jolygmx/sas/GROMACS_SWAXS.py
+src/jolygmx/sas/REPLICA_SWAXS.py

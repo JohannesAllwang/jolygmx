@@ -1,0 +1,9 @@
+numpy
+scipy
+pandas
+matplotlib
+MDAnalysis
+sasview
+mdtraj
+sasmodels
+jolysec

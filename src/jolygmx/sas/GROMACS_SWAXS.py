@@ -22,9 +22,9 @@ import MDAnalysis as mda
 from MDAnalysis.analysis.distances import distance_array
 
 
-from .. import os_utility as osu
-from .SAXS_Measurement import SAXS_Measurement
-from .. import jocolors
+from jolysec import os_utility as osu
+from jolysec.sas.SAXS_Measurement import SAXS_Measurement
+from jolysec import jocolors
 
 from dataclasses import dataclass, field
 

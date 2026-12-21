@@ -20,10 +20,10 @@ from pathlib import Path
 
 import MDAnalysis as mda
 
-from .. import os_utility as osu
+from jolysec import os_utility as osu
 from .GROMACS_SWAXS import GROMACS_SWAXS, _analysis_dict
-from .SAXS_Measurement import SAXS_Measurement
-from .. import jocolors
+from jolysec.sas.SAXS_Measurement import SAXS_Measurement
+from jolysec import jocolors
 
 from dataclasses import dataclass, field
 
