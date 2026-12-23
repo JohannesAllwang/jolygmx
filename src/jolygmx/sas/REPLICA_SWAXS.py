@@ -356,7 +356,7 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
         if ax is None:
             fig, ax = plt.subplots(figsize=(6, 3))
         for irep in data.columns:
-            ax.plot(s.time, s[f"rep{irep}"], **kwargs)
+            ax.plot(data.time, data[f"rep{irep}"], **kwargs)
         ax.set_xlabel("time")
         ax.set_ylabel(ylabel)
         ax.legend(ncol=2, fontsize="small")
