@@ -358,7 +358,7 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
             fig, ax = plt.subplots(figsize=(6, 3))
         for irep in data.columns:
             if window:
-                ax.plot(s.time, s[f"rep{irep}", **kwargs)
+                ax.plot(s.time, s[f"rep{irep}"], **kwargs)
             else:
                 ax.plot(s.index, s, label=f"R{irep}", **kwargs)
         ax.set_xlabel("time")
