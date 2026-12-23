@@ -321,7 +321,7 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
         return rgdf
 
 
-    def _get_evolution(self, extract, time0=None, decimals=3):
+    def _get_evolution(self, extract, time0=None):
         """
         Wide DataFrame: index = time, one column per replica (channel).
         `extract(gs, outdict)` returns one value per spectrum.
@@ -333,17 +333,12 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
             outdict = gs.plot_spectra(plot=False)
             s = pd.Series(
                 extract(gs, outdict),
-                index=np.round(np.asarray(outdict["time"], dtype=float), decimals),
                 name=irep,
                 dtype=float,
             )
             s = s.iloc[gs.min_index:]
-            # restarted runs can repeat a time: keep the last one
-            s = s[~s.index.duplicated(keep="last")]
-            channels.append(s[s.index > time0])
-
+            channels.append(s[s.time > time0])
         out = pd.concat(channels, axis=1).sort_index()
-        out.index.name = "time"
         out.columns.name = "replica"
         return out
 
@@ -351,7 +346,7 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
         """chi2 vs. time, one column per replica."""
         return self._get_evolution(
             lambda gs, outdict: outdict["chi2"],
-            time0=time0, decimals=decimals,
+            time0=time0
         )
 
     def get_Rg_evolution(self, time0=None, decimals=3, **rg_kwargs):
@@ -396,8 +391,6 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
         data = self.get_chi2_evolution(time0=time0)
         ax = self._plot_evolution(data, r"$\chi^2$", ax=ax,
                                   window=window, **kwargs)
-        if logy:
-            ax.set_yscale("log")
         return ax, data
 
     def plot_Rg_evolution(self, ax=None, time0=None, window=None,
