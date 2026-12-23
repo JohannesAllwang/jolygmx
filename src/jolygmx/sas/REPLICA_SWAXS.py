@@ -320,6 +320,93 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
         ax.set_ylabel("Counts")
         return rgdf
 
+
+    def _get_evolution(self, extract, time0=None, decimals=3):
+        """
+        Wide DataFrame: index = time, one column per replica (channel).
+        `extract(gs, outdict)` returns one value per spectrum.
+        Times missing in a replica are NaN.
+        """
+        time0 = self.time0 if time0 is None else time0
+        channels = []
+        for irep, gs in enumerate(self.gss):
+            outdict = gs.plot_spectra(plot=False)
+            s = pd.Series(
+                extract(gs, outdict),
+                index=np.round(np.asarray(outdict["time"], dtype=float), decimals),
+                name=irep,
+                dtype=float,
+            )
+            s = s.iloc[gs.min_index:]
+            # restarted runs can repeat a time: keep the last one
+            s = s[~s.index.duplicated(keep="last")]
+            channels.append(s[s.index > time0])
+
+        out = pd.concat(channels, axis=1).sort_index()
+        out.index.name = "time"
+        out.columns.name = "replica"
+        return out
+
+    def get_chi2_evolution(self, time0=None, decimals=3):
+        """chi2 vs. time, one column per replica."""
+        return self._get_evolution(
+            lambda gs, outdict: outdict["chi2"],
+            time0=time0, decimals=decimals,
+        )
+
+    def get_Rg_evolution(self, time0=None, decimals=3, **rg_kwargs):
+        """Rg vs. time, one column per replica. rg_kwargs go to get_rg (e.g. qmax)."""
+        def extract(gs, outdict):
+            values = []
+            for i, df in enumerate(outdict["df"]):
+                if i < gs.min_index:
+                    values.append(np.nan)  # dropped later anyway
+                    continue
+                try:
+                    values.append(
+                        SAXS_Measurement.get_rg(gs, df=df, **rg_kwargs)["Rg"])
+                except Exception as e:
+                    print(f"get_rg failed for {gs.NAME}, spectrum {i}: {e}")
+                    values.append(np.nan)
+            return values
+
+        return self._get_evolution(extract, time0=time0, decimals=decimals)
+
+    def _plot_evolution(self, data, ylabel, ax=None, window=None, **kwargs):
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(6, 3))
+
+        for irep in data.columns:
+            s = data[irep].dropna()
+            if window:
+                line, = ax.plot(s.index, s, alpha=0.25, lw=0.8, **kwargs)
+                smooth = s.rolling(window, center=True, min_periods=1).mean()
+                ax.plot(s.index, smooth, color=line.get_color(),
+                        lw=1.5, label=f"R{irep}")
+            else:
+                ax.plot(s.index, s, label=f"R{irep}", **kwargs)
+
+        ax.set_xlabel("time")
+        ax.set_ylabel(ylabel)
+        ax.legend(ncol=2, fontsize="small")
+        return ax
+
+    def plot_chi2_evolution(self, ax=None, time0=None, window=None,
+                            logy=False, **kwargs):
+        data = self.get_chi2_evolution(time0=time0)
+        ax = self._plot_evolution(data, r"$\chi^2$", ax=ax,
+                                  window=window, **kwargs)
+        if logy:
+            ax.set_yscale("log")
+        return ax, data
+
+    def plot_Rg_evolution(self, ax=None, time0=None, window=None,
+                          rg_kwargs=None, **kwargs):
+        data = self.get_Rg_evolution(time0=time0, **(rg_kwargs or {}))
+        ax = self._plot_evolution(data, r"$R_g$ ($\AA$)", ax=ax,
+                                  window=window, **kwargs)
+        return ax, data
+
     def ensemble_spectrum(
             self,
             chi2_scale=5.0,
