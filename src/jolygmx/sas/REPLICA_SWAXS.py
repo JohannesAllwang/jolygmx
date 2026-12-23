@@ -352,8 +352,7 @@ class REPLICA_SWAXS(GROMACS_SWAXS):
             time0=time0
         )
 
-    def _plot_evolution(self, data, ylabel, ax=None, **kwargs,
-                        colors=None):
+    def _plot_evolution(self, data, ylabel, ax=None, colors=None, **kwargs):
         if ax is None:
             fig, ax = plt.subplots(figsize=(6, 3))
         for irep in data.columns:
